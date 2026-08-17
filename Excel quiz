@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics Mastery Exam</title>
+<style>
+:root{
+  --bg:#fafaf7; --bg-elev:#ffffff; --bg-soft:#f1f1ec;
+  --fg:#1a1d24; --fg-soft:#5a6072; --muted:#8a91a3;
+  --border:#e5e7eb; --accent:#0d7377; --accent-hover:#0a5d60;
+  --accent-soft:rgba(13,115,119,0.10); --warning:#d97706;
+  --success:#059669; --danger:#dc2626; --gold:#c79a3a;
+  --shadow:0 1px 3px rgba(0,0,0,0.05),0 1px 2px rgba(0,0,0,0.03);
+  --shadow-lg:0 10px 30px rgba(0,0,0,0.08); --radius:12px;
+}
+[data-theme="dark"]{
+  --bg:#0f1419; --bg-elev:#1a2128; --bg-soft:#232a33;
+  --fg:#e8eaed; --fg-soft:#b4bac3; --muted:#6b7280;
+  --border:#2a323d; --accent:#2dd4bf; --accent-hover:#14b8a6;
+  --accent-soft:rgba(45,212,191,0.15); --warning:#f59e0b;
+  --success:#10b981; --danger:#ef4444; --gold:#d4a64a;
+  --shadow:0 1px 3px rgba(0,0,0,0.3); --shadow-lg:0 10px 30px rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;min-height:100vh;transition:background .3s,color .3s}
+.app-header{background:var(--bg-elev);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.15rem}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--gold));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem}
+.theme-toggle{background:var(--bg-soft);border:1px solid var(--border);width:38px;height:38px;border-radius:8px;cursor:pointer;color:var(--fg);font-size:1rem;transition:all .2s}
+.theme-toggle:hover{background:var(--accent-soft);border-color:var(--accent)}
+.container{max-width:1100px;margin:0 auto;padding:2rem}
+.hero{text-align:center;padding:3rem 1rem 2rem}
+.hero h1{font-size:2.5rem;font-weight:800;margin-bottom:.5rem;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--fg-soft);font-size:1.1rem;max-width:600px;margin:0 auto}
+.section-title{font-size:1.25rem;font-weight:700;margin:2rem 0 1rem}
+.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:2rem}
+.category-card{background:var(--bg-elev);border:2px solid var(--border);border-radius:var(--radius);padding:1.5rem;cursor:pointer;transition:all .2s;text-align:center}
+.category-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.category-card.selected{border-color:var(--accent);background:var(--accent-soft)}
+.category-icon{font-size:2rem;margin-bottom:.5rem}
+.category-name{font-weight:700;font-size:1.1rem;margin-bottom:.25rem}
+.category-count{color:var(--muted);font-size:.85rem}
+.config-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-bottom:2rem}
+.config-block{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.config-label{font-size:.85rem;font-weight:600;color:var(--fg-soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem}
+.option-group{display:flex;flex-wrap:wrap;gap:.5rem}
+.option-btn{padding:.5rem 1rem;background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--fg);font-size:.9rem;transition:all .2s}
+.option-btn:hover{border-color:var(--accent)}
+.option-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{padding:.75rem 1.5rem;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:1rem;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:var(--bg-soft);color:var(--fg);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent)}
+.btn-large{padding:1rem 2rem;font-size:1.1rem;width:100%}
+.exam-header{background:var(--bg-elev);border-bottom:1px solid var(--border);padding:1rem 2rem;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.exam-info{display:flex;gap:1.5rem;align-items:center;font-size:.9rem;flex-wrap:wrap}
+.timer{background:var(--bg-soft);padding:.4rem .85rem;border-radius:8px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--border)}
+.timer.warning{color:var(--warning);border-color:var(--warning)}
+.timer.danger{color:var(--danger);border-color:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.progress-bar{height:6px;background:var(--bg-soft);border-radius:3px;overflow:hidden;flex:1;min-width:150px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .3s}
+.question-container{max-width:850px;margin:0 auto;padding:2rem 1rem}
+.question-meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;font-size:.8rem}
+.tag{padding:.25rem .6rem;border-radius:6px;background:var(--bg-soft);color:var(--fg-soft);border:1px solid var(--border)}
+.tag-difficulty-easy{color:var(--success)}
+.tag-difficulty-medium{color:var(--warning)}
+.tag-difficulty-hard{color:var(--danger)}
+.question-text{font-size:1.2rem;font-weight:600;margin-bottom:1.5rem;line-height:1.5}
+.options-list{display:flex;flex-direction:column;gap:.75rem;margin-bottom:2rem}
+.option{padding:1rem 1.25rem;background:var(--bg-elev);border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:.85rem}
+.option:hover{border-color:var(--accent)}
+.option.selected{border-color:var(--accent);background:var(--accent-soft)}
+.option.correct{border-color:var(--success);background:rgba(5,150,105,0.1)}
+.option.incorrect{border-color:var(--danger);background:rgba(220,38,38,0.1)}
+.option-marker{width:26px;height:26px;border:2px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;background:var(--bg)}
+.option.selected .option-marker{background:var(--accent);color:#fff;border-color:var(--accent)}
+.option.correct .option-marker{background:var(--success);color:#fff;border-color:var(--success)}
+.option.incorrect .option-marker{background:var(--danger);color:#fff;border-color:var(--danger)}
+.option-text{flex:1;padding-top:2px}
+.feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:8px;font-size:.95rem;border-left:4px solid}
+.feedback.correct{background:rgba(5,150,105,0.1);border-color:var(--success)}
+.feedback.incorrect{background:rgba(220,38,38,0.1);border-color:var(--danger)}
+.feedback strong{display:block;margin-bottom:.25rem}
+.exam-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:1rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.exam-nav-left,.exam-nav-right{display:flex;gap:.5rem}
+.palette-toggle{background:var(--bg-soft);border:1px solid var(--border);padding:.5rem .85rem;border-radius:8px;cursor:pointer;font-size:.9rem;color:var(--fg)}
+.palette{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;display:none}
+.palette.open{display:block}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:.4rem}
+.palette-item{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--bg-soft);font-size:.85rem;font-weight:600}
+.palette-item.answered{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.palette-item.marked{background:rgba(217,119,6,0.15);border-color:var(--warning);color:var(--warning)}
+.palette-item.current{outline:2px solid var(--accent);outline-offset:1px}
+.results-hero{text-align:center;padding:2rem 1rem}
+.score-circle{width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--accent) 0deg,var(--bg-soft) 0deg);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;position:relative}
+.score-circle::before{content:'';position:absolute;inset:12px;background:var(--bg-elev);border-radius:50%}
+.score-text{position:relative;z-index:1}
+.score-number{font-size:2.5rem;font-weight:800;line-height:1}
+.score-label{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:2rem 0}
+.stat-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;text-align:center}
+.stat-value{font-size:1.75rem;font-weight:800;color:var(--accent)}
+.stat-label{font-size:.85rem;color:var(--muted);margin-top:.25rem;text-transform:uppercase;letter-spacing:.5px}
+.category-breakdown{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+.category-row{display:flex;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.category-row:last-child{border-bottom:none}
+.category-name-cell{width:140px;font-weight:600}
+.category-bar-container{flex:1;height:8px;background:var(--bg-soft);border-radius:4px;overflow:hidden}
+.category-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .6s}
+.category-stats{width:110px;text-align:right;font-size:.9rem;color:var(--fg-soft)}
+.weak-topics{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+.topic-chip{display:inline-block;padding:.4rem .85rem;background:rgba(220,38,38,0.1);color:var(--danger);border-radius:6px;font-size:.85rem;margin:.25rem .25rem 0 0;font-weight:500}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem}
+.review-item{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem}
+.review-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
+.review-status{padding:.25rem .75rem;border-radius:6px;font-size:.8rem;font-weight:700}
+.review-status.correct{background:rgba(5,150,105,0.15);color:var(--success)}
+.review-status.incorrect{background:rgba(220,38,38,0.15);color:var(--danger)}
+.review-status.unanswered{background:var(--bg-soft);color:var(--muted)}
+.review-question{font-weight:600;margin-bottom:1rem}
+.review-option{padding:.6rem .85rem;border-radius:6px;margin-bottom:.4rem;font-size:.9rem;border:1px solid var(--border);display:flex;gap:.5rem;align-items:flex-start}
+.review-option.user-correct{background:rgba(5,150,105,0.1);border-color:var(--success)}
+.review-option.user-incorrect{background:rgba(220,38,38,0.1);border-color:var(--danger)}
+.review-option.is-correct{background:rgba(5,150,105,0.1);border-color:var(--success)}
+.review-explanation{margin-top:1rem;padding:.85rem 1rem;background:var(--bg-soft);border-radius:6px;font-size:.9rem;border-left:3px solid var(--accent)}
+.review-explanation strong{display:block;margin-bottom:.25rem;color:var(--accent)}
+@media (max-width:768px){
+  .container{padding:1rem}.hero h1{font-size:1.8rem}.app-header{padding:.75rem 1rem}.exam-header{padding:.75rem 1rem}
+  .question-text{font-size:1.05rem}.score-circle{width:140px;height:140px}.score-number{font-size:2rem}
+  .category-name-cell{width:100px;font-size:.9rem}.category-stats{width:80px;font-size:.85rem}
+}
+[hidden]{display:none!important}
+select,input[type="number"]{padding:.5rem 1rem;background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;color:var(--fg);font-size:.9rem}
+input[type="number"]{width:80px}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="logo"><div class="logo-icon">📊</div><span>Analytics Mastery Exam</span></div>
+  <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</header>
+
+<main id="home-view" class="container">
+  <div class="hero">
+    <h1>Analytics Mastery Exam</h1>
+    <p>Test your applied knowledge across Excel, Data Analytics, and Statistics — built strictly from your lecture material.</p>
+  </div>
+  <h2 class="section-title">Choose Category</h2>
+  <div class="category-grid" id="categoryGrid"></div>
+  <h2 class="section-title">Exam Settings</h2>
+  <div class="config-grid">
+    <div class="config-block">
+      <div class="config-label">Mode</div>
+      <div class="option-group" id="modeGroup">
+        <button class="option-btn active" data-mode="practice">Practice (Instant Feedback)</button>
+        <button class="option-btn" data-mode="exam">Exam (Submit to Reveal)</button>
+      </div>
+    </div>
+    <div class="config-block">
+      <div class="config-label">Number of Questions</div>
+      <div class="option-group" id="countGroup">
+        <button class="option-btn" data-count="20">Quick (20)</button>
+        <button class="option-btn active" data-count="40">Standard (40)</button>
+        <button class="option-btn" data-count="80">Full (80)</button>
+        <button class="option-btn" data-count="custom">Custom</button>
+      </div>
+      <div id="customCountWrap" style="margin-top:.75rem;display:none;">
+        <label style="font-size:.85rem;color:var(--fg-soft);">Custom count: </label>
+        <input type="number" id="customCount" min="5" max="200" value="25">
+      </div>
+    </div>
+    <div class="config-block">
+      <div class="config-label">Timer</div>
+      <div class="option-group" id="timerGroup">
+        <button class="option-btn active" data-timer="0">No Timer</button>
+        <button class="option-btn" data-timer="30">30 min</button>
+        <button class="option-btn" data-timer="60">60 min</button>
+        <button class="option-btn" data-timer="90">90 min</button>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-large" onclick="startExam()">Start Exam</button>
+  <p style="text-align:center;color:var(--muted);margin-top:1rem;font-size:.85rem;" id="bankInfo"></p>
+</main>
+
+<div id="exam-view" hidden>
+  <div class="exam-header">
+    <div class="exam-info">
+      <span id="examModeLabel" class="tag">Practice Mode</span>
+      <span><strong id="qCurrent">1</strong> / <span id="qTotal">40</span></span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="exam-info">
+      <span class="timer" id="timerDisplay" hidden>00:00</span>
+      <button class="palette-toggle" onclick="togglePalette()">📋 Questions</button>
+    </div>
+  </div>
+  <div class="question-container">
+    <div class="palette" id="palette">
+      <div style="margin-bottom:.5rem;font-size:.85rem;color:var(--fg-soft);">
+        <span style="display:inline-block;width:12px;height:12px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:3px;vertical-align:middle;"></span> Answered &nbsp;
+        <span style="display:inline-block;width:12px;height:12px;background:rgba(217,119,6,0.15);border:1px solid var(--warning);border-radius:3px;vertical-align:middle;"></span> Marked
+      </div>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </div>
+    <div class="question-meta">
+      <span class="tag" id="qCategory"></span>
+      <span class="tag" id="qLecture"></span>
+      <span class="tag" id="qTopic"></span>
+      <span class="tag tag-difficulty-medium" id="qDifficulty"></span>
+    </div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options-list" id="optionsList"></div>
+    <div id="feedbackContainer"></div>
+    <div class="exam-nav">
+      <div class="exam-nav-left">
+        <button class="btn btn-secondary" onclick="prevQuestion()">← Previous</button>
+        <button class="btn btn-secondary" onclick="toggleMark()" id="markBtn">Mark for Review</button>
+      </div>
+      <div class="exam-nav-right">
+        <button class="btn btn-secondary" onclick="confirmSubmit()">Submit Exam</button>
+        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="results-view" class="container" hidden>
+  <div class="results-hero">
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-text"><div class="score-number" id="scorePct">0%</div><div class="score-label">Score</div></div>
+    </div>
+    <h1 id="resultsTitle">Exam Complete</h1>
+    <p style="color:var(--fg-soft)" id="resultsSubtitle"></p>
+  </div>
+  <div class="results-grid" id="resultsGrid"></div>
+  <h2 class="section-title">Performance by Category</h2>
+  <div class="category-breakdown" id="categoryBreakdown"></div>
+  <h2 class="section-title">Weak Topics</h2>
+  <div class="weak-topics" id="weakTopics"></div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="showReview()">📖 Review Answers</button>
+    <button class="btn btn-secondary" onclick="restartExam()">↻ New Exam</button>
+    <button class="btn btn-secondary" onclick="goHome()">🏠 Home</button>
+  </div>
+</main>
+
+<main id="review-view" class="container" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+    <h1>Answer Review</h1>
+    <div class="actions" style="margin:0;">
+      <button class="btn btn-secondary" onclick="showResults()">← Back to Results</button>
+      <button class="btn btn-secondary" onclick="goHome()">🏠 Home</button>
+    </div>
+  </div>
+  <div id="reviewList"></div>
+</main>
+
+<script>
+const questionBank = [
+  {id:1,category:"Excel",lecture:"Excel Introduction",topic:"Interface",difficulty:"Easy",question:"Which component of the Excel interface displays the contents or formula stored in the currently selected cell?",options:["Name Box","Formula Bar","Status Bar","Ribbon"],correctAnswer:1,explanation:"The Formula Bar shows the contents or formula of the active cell. The Name Box shows the cell reference; the Status Bar shows summary info like Sum/Average/Count."},
+  {id:2,category:"Excel",lecture:"Excel Introduction",topic:"Interface",difficulty:"Medium",question:"A user clicks on cell D7 and wants to quickly confirm its cell reference. Where in the Excel interface can this be seen?",options:["Name Box","Status Bar","Sheet Tab","Quick Access Toolbar"],correctAnswer:0,explanation:"The Name Box (left of the Formula Bar) displays the reference of the currently active cell, in this case D7."},
+  {id:3,category:"Excel",lecture:"Excel Introduction",topic:"Interface",difficulty:"Medium",question:"A user selects a range of numeric cells and notices that Average, Count, and Sum appear at the bottom of the Excel window. Which feature is displaying this information?",options:["Formula Bar","Ribbon","Status Bar","Name Box"],correctAnswer:2,explanation:"The Status Bar (bottom of the Excel window) shows summary statistics like Average, Count, and Sum for the currently selected cells."},
+  {id:4,category:"Excel",lecture:"Excel Introduction",topic:"Interface",difficulty:"Easy",question:"A user wants the Save command always accessible at the top-left of the Excel window regardless of which Ribbon tab is active. Where should they place it?",options:["Status Bar","Formula Bar","Sheet Tab","Quick Access Toolbar"],correctAnswer:3,explanation:"The Quick Access Toolbar is a customizable area typically at the top-left, providing quick access to frequently used commands regardless of the active Ribbon tab."},
+  {id:5,category:"Excel",lecture:"Excel Introduction",topic:"Interface",difficulty:"Easy",question:"In Excel, where are commands organized into logical tabs such as Home, Insert, and Page Layout?",options:["Ribbon","Status Bar","Name Box","Sheet Tab"],correctAnswer:0,explanation:"The Ribbon is the main command area at the top of Excel; it organizes commands into tabs (Home, Insert, etc.) and groups within each tab."},
+  {id:6,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Sheet Tabs",difficulty:"Easy",question:"An Excel workbook contains multiple worksheets. Which interface element allows the user to switch between them?",options:["Ribbon","Sheet Tabs","Formula Bar","Quick Access Toolbar"],correctAnswer:1,explanation:"Sheet Tabs (bottom-left of the Excel window) allow switching between worksheets by clicking the corresponding tab."},
+  {id:7,category:"Excel",lecture:"Excel Introduction",topic:"Saving Files",difficulty:"Medium",question:"A user has an existing Excel file and wants to save it under a different name while keeping the original. Which command should they use?",options:["Save","Save As","Close","Export"],correctAnswer:1,explanation:"Save As creates a new copy with a different name or location, keeping the original file intact. Save would overwrite the existing file."},
+  {id:8,category:"Excel",lecture:"Excel Introduction",topic:"Shortcuts",difficulty:"Easy",question:"What is the keyboard shortcut to quickly save a workbook in Excel?",options:["Ctrl+S","Ctrl+P","Ctrl+N","Ctrl+O"],correctAnswer:0,explanation:"Ctrl+S is the Save shortcut. Ctrl+P is Print, Ctrl+N is New, and Ctrl+O is Open."},
+  {id:9,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Active Cell",difficulty:"Easy",question:"How can a user visually identify the active cell in a worksheet?",options:["It has a red fill color","It is bold","It has a thicker green border","It is highlighted with a thick border"],correctAnswer:3,explanation:"The active cell is indicated by a thick border. This is the cell where data entry or editing will occur."},
+  {id:10,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Cell Selection",difficulty:"Easy",question:"Which action selects a single cell and makes it the active cell?",options:["Right-click","Single-click on the cell","Double-click the cell","Press Enter"],correctAnswer:1,explanation:"A single click on a cell selects it and makes it the active cell. Double-clicking would enter edit mode."},
+  {id:11,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Navigation",difficulty:"Easy",question:"Which keys are used to move the active cell one cell at a time in any direction?",options:["Tab keys","Arrow keys","Page Up/Down only","Function keys"],correctAnswer:1,explanation:"The Arrow keys (Up, Down, Left, Right) move the active cell one cell at a time in the corresponding direction."},
+  {id:12,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Navigation",difficulty:"Medium",question:"Which keyboard shortcut moves the active cell to cell A1 of the current worksheet?",options:["Ctrl+Home","Ctrl+End","Home","Ctrl+1"],correctAnswer:0,explanation:"Ctrl+Home moves the active cell to A1. Home moves to the beginning of the current row; Ctrl+End moves to the last used cell."},
+  {id:13,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Navigation",difficulty:"Medium",question:"A worksheet contains data in cells A1 through F50. Which shortcut moves the active cell to the last used cell in the used range?",options:["Ctrl+Home","Ctrl+End","Ctrl+Arrow","End"],correctAnswer:1,explanation:"Ctrl+End moves the active cell to the last used cell in the worksheet's used range — F50 in this case."},
+  {id:14,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Navigation",difficulty:"Medium",question:"Within a contiguous block of data, which shortcut jumps the active cell to the edge of the data region in the direction pressed?",options:["Tab+Arrow","Ctrl+Arrow","Shift+Arrow","Alt+Arrow"],correctAnswer:1,explanation:"Ctrl+Arrow jumps the active cell to the edge of the current data region in the direction of the pressed arrow key."},
+  {id:15,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Copy/Move",difficulty:"Easy",question:"What is the difference between copying and moving a cell's contents in Excel?",options:["Copying deletes the original; moving keeps it","Copying keeps the original; moving removes it from the original location","There is no difference","Moving duplicates the data"],correctAnswer:1,explanation:"Copying (Ctrl+C / Ctrl+V) leaves the original intact. Moving (Ctrl+X / Ctrl+V) removes the content from the original cell and places it in the new location."},
+  {id:16,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Shortcuts",difficulty:"Easy",question:"What is the keyboard shortcut to copy selected cells in Excel?",options:["Ctrl+X","Ctrl+C","Ctrl+V","Ctrl+Z"],correctAnswer:1,explanation:"Ctrl+C copies. Ctrl+X cuts, Ctrl+V pastes, and Ctrl+Z undoes the last action."},
+  {id:17,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Shortcuts",difficulty:"Easy",question:"What is the keyboard shortcut to paste the contents of the clipboard into a selected cell?",options:["Ctrl+C","Ctrl+X","Ctrl+V","Ctrl+P"],correctAnswer:2,explanation:"Ctrl+V pastes. Ctrl+C copies, Ctrl+X cuts, and Ctrl+P opens the Print dialog."},
+  {id:18,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Shortcuts",difficulty:"Easy",question:"What is the keyboard shortcut to cut (move) selected cells?",options:["Ctrl+X","Ctrl+C","Ctrl+V","Ctrl+B"],correctAnswer:0,explanation:"Ctrl+X cuts selected cells, removing them from the original location so they can be pasted elsewhere."},
+  {id:19,category:"Excel",lecture:"Data Entry",topic:"AutoFill",difficulty:"Medium",question:"A user wants to extend the sequence Monday, Tuesday, Wednesday across adjacent cells automatically. Which Excel feature should they use?",options:["Conditional Formatting","AutoFill","Wrap Text","Paste Special"],correctAnswer:1,explanation:"AutoFill uses the fill handle to extend sequences such as days of the week, months, or numeric patterns across adjacent cells."},
+  {id:20,category:"Excel",lecture:"Data Entry",topic:"AutoFill",difficulty:"Medium",question:"Where is the fill handle located on a selected cell or range?",options:["Top-left corner","Top-right corner","Bottom-right corner","Bottom-left corner"],correctAnswer:2,explanation:"The fill handle is the small square at the bottom-right corner of a selected cell or range; dragging it extends sequences or copies content."},
+  {id:21,category:"Excel",lecture:"Data Entry",topic:"AutoFill",difficulty:"Hard",question:"Cell A1 contains the text 'January'. The user drags the fill handle down to A2, A3, and A4. What will appear in cells A2, A3, and A4?",options:["January, January, January","February, March, April","Jan, Feb, Mar","#REF!"],correctAnswer:1,explanation:"AutoFill recognizes 'January' as part of the month sequence and continues it with February, March, April in the next cells."},
+  {id:22,category:"Excel",lecture:"Data Entry",topic:"Data Entry",difficulty:"Medium",question:"By default, how does Excel align numeric values versus text values in a cell?",options:["Numbers right-aligned; text left-aligned","Numbers left-aligned; text right-aligned","Both centered","Both left-aligned"],correctAnswer:0,explanation:"By default, Excel right-aligns numeric values and left-aligns text values, helping visually distinguish numbers from text."},
+  {id:23,category:"Excel",lecture:"Data Entry",topic:"Formulas",difficulty:"Easy",question:"What character must be entered first in a cell for Excel to recognize the entry as a formula?",options:["@","#","=","+"],correctAnswer:2,explanation:"Formulas in Excel must begin with an equals sign (=). This tells Excel to evaluate the entry as a calculation rather than text."},
+  {id:24,category:"Excel",lecture:"Data Entry",topic:"Functions",difficulty:"Medium",question:"In Excel, what is the difference between a formula and a function?",options:["They are identical","A formula is a predefined calculation; a function is user-written","A function is a predefined built-in formula; a formula is any user-defined calculation","A formula uses numbers only"],correctAnswer:2,explanation:"A formula is any calculation the user writes (e.g., =A1+A2+A3). A function is a predefined built-in formula (e.g., =SUM(A1:A3))."},
+  {id:25,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Relative References",difficulty:"Medium",question:"Cell C1 contains the formula =A1+B1. When this formula is copied to cell C2, what will the new formula be?",options:["=A1+B1","=A2+B2","=A1+B2","=A2+B1"],correctAnswer:1,explanation:"A1 and B1 are relative references. When copied one row down to C2, both references adjust by one row, producing =A2+B2."},
+  {id:26,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Absolute References",difficulty:"Medium",question:"Which of the following is the correct syntax for an absolute cell reference to cell A1?",options:["$A$1","A$1$","$A1","A1$"],correctAnswer:0,explanation:"An absolute reference uses a dollar sign before both the column letter and the row number, like $A$1, keeping the reference fixed when copied."},
+  {id:27,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Mixed References",difficulty:"Medium",question:"A reference such as $A1 in a formula is an example of which type of reference?",options:["Absolute","Mixed","Relative","Circular"],correctAnswer:1,explanation:"$A1 is a mixed reference: the column (A) is absolute (locked with $) while the row (1) is relative and will adjust when copied."},
+  {id:28,category:"Excel",lecture:"Working with Cells and Sheets",topic:"F4 Shortcut",difficulty:"Medium",question:"Which keyboard key can be pressed while editing a cell reference in the Formula Bar to quickly toggle its reference type (relative, absolute, mixed)?",options:["F2","F4","F9","F5"],correctAnswer:1,explanation:"Pressing F4 while editing a cell reference cycles through the reference types: relative (A1), absolute ($A$1), and mixed (A$1, $A1)."},
+  {id:29,category:"Excel",lecture:"Working with Cells and Sheets",topic:"F4 Shortcut",difficulty:"Hard",question:"Starting with a relative reference A1, in what order does pressing F4 cycle the reference types?",options:["A1, $A$1, A$1, $A1","A1, A$1, $A$1, $A1","$A$1, A1, $A1, A$1","A1, $A1, A$1, $A$1"],correctAnswer:0,explanation:"F4 cycles: A1 (relative) → $A$1 (absolute) → A$1 (mixed, row locked) → $A1 (mixed, column locked), then back to A1."},
+  {id:30,category:"Excel",lecture:"Data Entry",topic:"Dates",difficulty:"Medium",question:"How does Excel store dates internally?",options:["As text strings","As serial numbers","As image files","As binary code"],correctAnswer:1,explanation:"Excel stores dates as serial numbers, where each day is represented by a consecutive integer starting from January 1, 1900. This allows dates to be used in calculations."},
+  {id:31,category:"Excel",lecture:"Data Entry",topic:"Dates",difficulty:"Hard",question:"Cell A1 contains the date 2024-01-01 and cell A2 contains 2024-01-15. If the user enters =A2-A1 in cell A3, what will the result represent?",options:["An error","The number of days between the two dates","The average of the dates","A new date"],correctAnswer:1,explanation:"Because dates are stored as serial numbers, subtracting one date from another returns the number of days between them — here, 14."},
+  {id:32,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Wrap Text",difficulty:"Medium",question:"A cell contains long text that overflows into the adjacent empty cell. Which feature should be enabled to display the entire text within the original cell on multiple lines?",options:["Conditional Formatting","AutoFill","Wrap Text","Merge Cells"],correctAnswer:2,explanation:"Wrap Text displays long text on multiple lines within the same cell, automatically adjusting row height to fit the content."},
+  {id:33,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Line Break",difficulty:"Medium",question:"While typing text inside a cell, which key combination inserts a manual line break within the same cell?",options:["Alt+Enter","Ctrl+Enter","Shift+Enter","Enter"],correctAnswer:0,explanation:"Alt+Enter inserts a manual line break within a cell. Pressing Enter alone would move to the next cell."},
+  {id:34,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Conditional Formatting",difficulty:"Medium",question:"Which Excel feature automatically applies formatting (such as colors or icons) to cells based on specific conditions or criteria?",options:["AutoFill","Conditional Formatting","Wrap Text","Data Validation"],correctAnswer:1,explanation:"Conditional Formatting applies visual formatting (background colors, font colors, data bars, or icons) to cells that meet specified conditions."},
+  {id:35,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Data Bars",difficulty:"Medium",question:"Which Conditional Formatting feature draws horizontal bars inside cells, with lengths proportional to the cell's value?",options:["Color Scales","Icon Sets","Data Bars","Highlight Cells"],correctAnswer:2,explanation:"Data Bars draw horizontal bars inside cells; the bar length is proportional to the value of the cell relative to others in the selected range."},
+  {id:36,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Color Scales",difficulty:"Medium",question:"Which Conditional Formatting feature applies a gradient of two or three colors to cells based on their relative values?",options:["Color Scales","Data Bars","Icon Sets","Top/Bottom Rules"],correctAnswer:0,explanation:"Color Scales apply a gradient (e.g., green-yellow-red) based on relative values, helping users visually identify high, medium, and low values."},
+  {id:37,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Rules Manager",difficulty:"Hard",question:"Where can a user view, edit, delete, or reorder all conditional formatting rules applied to a worksheet?",options:["Format Cells dialog","Conditional Formatting Rules Manager","Name Manager","Find & Replace"],correctAnswer:1,explanation:"The Conditional Formatting Rules Manager (Home > Conditional Formatting > Manage Rules) lets users view, edit, delete, and reorder all rules."},
+  {id:38,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Rule Priority",difficulty:"Hard",question:"When two conditional formatting rules conflict on the same cell, which rule is applied?",options:["The lower-priority rule","The higher-priority rule","Both rules are merged","No rule is applied"],correctAnswer:1,explanation:"When multiple rules conflict on a cell, the higher-priority rule (listed higher in the Rules Manager) takes precedence."},
+  {id:39,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Stop If True",difficulty:"Hard",question:"What is the purpose of the 'Stop If True' option in conditional formatting rules?",options:["It deletes the rule after applying once","It prevents lower-priority rules from being evaluated when the current rule is true","It stops all formatting on the sheet","It applies the rule only once"],correctAnswer:1,explanation:"'Stop If True' prevents lower-priority rules from being evaluated for a cell when the current rule's condition is met."},
+  {id:40,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Formula Prediction",difficulty:"Hard",question:"Cell C1 contains =A$1*$B1. If this formula is copied to cell D2 (one column right and one row down), what will the new formula be?",options:["=A$1*$B1","=B$1*$B2","=A$2*$B2","=B$1*$C2"],correctAnswer:1,explanation:"A$1: column A is relative, so moving right one column makes it B$1; row 1 is locked. $B1: column B is locked; row 1 is relative, so moving down makes it $B2. Result: =B$1*$B2."},
+  {id:41,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Formula Prediction",difficulty:"Hard",question:"Cell C1 contains =$A$1*B1. If this formula is copied to cell C2, what will the new formula be?",options:["=A2*B2","=$A$1*B2","=A1*B1","=$A$2*B2"],correctAnswer:1,explanation:"$A$1 is absolute and does not change. B1 is relative and adjusts to B2 when copied one row down. The result is =$A$1*B2."},
+  {id:42,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Highlight Cells Rules",difficulty:"Medium",question:"A user wants to highlight all cells in a range that contain values greater than 100 in red. Which Conditional Formatting option should they choose?",options:["Color Scales","Highlight Cells Rules > Greater Than","Data Bars","Icon Sets"],correctAnswer:1,explanation:"Highlight Cells Rules > Greater Than allows the user to specify a threshold (100) and apply formatting (red fill) to cells exceeding it."},
+  {id:43,category:"Excel",lecture:"Excel Formatting - Advanced",topic:"Data Bars",difficulty:"Medium",question:"A manager wants to visually compare the magnitude of sales values across a column of cells. Which Conditional Formatting feature is most appropriate?",options:["Data Bars","Color Scales","Icon Sets","Top/Bottom Rules"],correctAnswer:0,explanation:"Data Bars draw bars proportional to each cell's value, making it easy to visually compare magnitudes. Color Scales show relative position, not magnitude."},
+  {id:44,category:"Excel",lecture:"Working with Cells and Sheets",topic:"Shortcuts",difficulty:"Medium",question:"Which keyboard shortcut allows the user to enter edit mode for the active cell without double-clicking it?",options:["F2","F4","F5","F9"],correctAnswer:0,explanation:"F2 enters edit mode for the active cell, placing the cursor inside so the user can modify its contents."},
+  {id:45,category:"Excel",lecture:"Data Entry",topic:"Shortcuts",difficulty:"Easy",question:"While typing in a cell, the user wants to cancel the entry and revert to the previous content. Which key should they press?",options:["Enter","Tab","Esc","Delete"],correctAnswer:2,explanation:"Esc cancels the current entry and reverts to the previous content. Enter and Tab confirm the entry; Delete removes existing content."},
+  
+  {id:46,category:"Data Analytics",lecture:"Understanding Data",topic:"Data vs Information",difficulty:"Easy",question:"Which of the following best describes the difference between 'data' and 'information'?",options:["Data is processed; information is raw","Data is raw and unprocessed; information is data that has been processed and given context","They are the same thing","Information is always numerical"],correctAnswer:1,explanation:"Data refers to raw, unprocessed facts. Information is data that has been processed, organized, and given context so it becomes meaningful."},
+  {id:47,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Data Analysis",difficulty:"Easy",question:"Which of the following best describes 'Data Analysis'?",options:["The process of collecting data only","The process of inspecting, cleaning, transforming, and modeling data to discover useful information","The process of building hardware","The process of deleting unwanted data"],correctAnswer:1,explanation:"Data Analysis is the process of inspecting, cleaning, transforming, and modeling data to discover useful information and support decision-making."},
+  {id:48,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Analytics vs Science",difficulty:"Medium",question:"How does Data Analytics differ from Data Science?",options:["They are identical","Data Analytics focuses on extracting insights from existing data; Data Science is broader and includes building predictive models and advanced algorithms","Data Science is narrower than Data Analytics","Data Analytics requires more programming than Data Science"],correctAnswer:1,explanation:"Data Analytics focuses on analyzing existing data for insights. Data Science is broader, also including new algorithms, machine learning models, and predictive systems."},
+  {id:49,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Data Analyst Role",difficulty:"Medium",question:"Which best describes the role of a Data Analyst?",options:["Building machine learning algorithms from scratch","Collecting, processing, and performing statistical analysis on data to communicate insights","Designing database hardware","Managing the company's IT infrastructure"],correctAnswer:1,explanation:"A Data Analyst collects, processes, and analyzes data to extract meaningful insights and communicate them to stakeholders to support business decisions."},
+  {id:50,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Easy",question:"Which type of analytics answers the question 'What happened?'",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:0,explanation:"Descriptive Analytics summarizes historical data to answer 'What happened?' — often presented via reports, dashboards, and summaries."},
+  {id:51,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Easy",question:"Which type of analytics answers the question 'Why did it happen?'",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:1,explanation:"Diagnostic Analytics explains why something happened, often using drill-down, data discovery, and root cause analysis."},
+  {id:52,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Easy",question:"Which type of analytics answers the question 'What is likely to happen in the future?'",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:2,explanation:"Predictive Analytics uses historical data and statistical models to forecast future outcomes."},
+  {id:53,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Easy",question:"Which type of analytics answers the question 'What should we do?'",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:3,explanation:"Prescriptive Analytics recommends actions based on predictions, often using optimization and simulation."},
+  {id:54,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Hard",question:"Which type of analytics uses AI and self-learning algorithms to continuously improve decision-making?",options:["Descriptive Analytics","Diagnostic Analytics","Cognitive Analytics","Predictive Analytics"],correctAnswer:2,explanation:"Cognitive Analytics uses AI, machine learning, and self-learning algorithms to mimic human thought processes and improve over time."},
+  {id:55,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Easy",question:"A report shows that sales decreased by 15% in the last quarter. Which type of analytics is being used?",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:0,explanation:"Stating what happened (sales dropped 15%) is Descriptive Analytics — summarizing past data without explaining causes or forecasting."},
+  {id:56,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Medium",question:"An analyst finds that the 15% drop in sales was caused by a supply chain disruption. Which type of analytics is being applied?",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:1,explanation:"Identifying why sales dropped (the root cause) is Diagnostic Analytics, which explains causes of past events."},
+  {id:57,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Medium",question:"A retail company uses historical sales data to forecast demand for the upcoming holiday season. Which type of analytics is this?",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:2,explanation:"Forecasting future demand based on historical data is Predictive Analytics."},
+  {id:58,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Types of Analytics",difficulty:"Medium",question:"A system recommends the optimal price for each product to maximize profit based on demand forecasts. Which type of analytics is being applied?",options:["Descriptive Analytics","Diagnostic Analytics","Predictive Analytics","Prescriptive Analytics"],correctAnswer:3,explanation:"Recommending specific actions (optimal pricing) to achieve a goal (maximize profit) is Prescriptive Analytics."},
+  {id:59,category:"Data Analytics",lecture:"Introduction to Data Analysis",topic:"Domain Knowledge",difficulty:"Easy",question:"Why is domain knowledge important for a data analyst?",options:["It is not important; technical skills are enough","It helps the analyst understand the context of the data, ask the right questions, and interpret results meaningfully","It replaces the need for technical tools","It allows the analyst to skip data collection"],correctAnswer:1,explanation:"Domain knowledge helps the analyst understand business context, formulate relevant questions, identify meaningful patterns, and interpret results correctly."},
+  {id:60,category:"Data Analytics",lecture:"Introduction to Problem Solving",topic:"Problem Definition",difficulty:"Medium",question:"Before gathering data for an analysis, what is the most important first step?",options:["Choosing the software tool","Clearly defining the problem or question to be answered","Collecting as much data as possible","Building visualizations"],correctAnswer:1,explanation:"Clearly defining the problem or question guides which data to gather, which methods to use, and how to interpret results."},
+  {id:61,category:"Data Analytics",lecture:"Understanding Data",topic:"Data Quality",difficulty:"Medium",question:"Which of the following is a key dimension of data quality?",options:["Color of the data","Accuracy","File size","Font type"],correctAnswer:1,explanation:"Accuracy is a key dimension of data quality — whether the data correctly represents real-world values. Others include completeness, consistency, and timeliness."},
+  {id:62,category:"Data Analytics",lecture:"Introduction to Problem Solving",topic:"DMAIC",difficulty:"Medium",question:"What does the acronym DMAIC stand for in problem-solving methodology?",options:["Define, Measure, Analyze, Improve, Control","Design, Manage, Audit, Implement, Confirm","Data, Model, Analyze, Implement, Communicate","Define, Map, Assess, Improve, Communicate"],correctAnswer:0,explanation:"DMAIC stands for Define, Measure, Analyze, Improve, Control — a structured Six Sigma methodology for process improvement."},
+  {id:63,category:"Data Analytics",lecture:"Introduction to Problem Solving",topic:"PDCA",difficulty:"Medium",question:"What does PDCA stand for?",options:["Plan, Do, Check, Act","Plan, Design, Calculate, Audit","Prepare, Do, Confirm, Approve","Predict, Decide, Control, Analyze"],correctAnswer:0,explanation:"PDCA stands for Plan, Do, Check, Act — a continuous improvement cycle that iteratively tests and refines changes."},
+  {id:64,category:"Data Analytics",lecture:"Introduction to Problem Solving",topic:"Root Cause Analysis",difficulty:"Easy",question:"What is the primary goal of Root Cause Analysis?",options:["To identify who is to blame for a problem","To identify the underlying fundamental cause of a problem so it can be permanently resolved","To document all symptoms of a problem","To predict future problems"],correctAnswer:1,explanation:"Root Cause Analysis identifies the underlying fundamental cause(s) of a problem so that addressing it prevents recurrence rather than just treating symptoms."},
+  {id:65,category:"Data Analytics",lecture:"Introduction to Problem Solving",topic:"Five Whys",difficulty:"Easy",question:"The 'Five Whys' technique involves which of the following?",options:["Asking five different people why a problem occurred","Asking 'why?' repeatedly (typically five times) to drill down to the root cause of a problem","Listing five possible causes","Why-What-When-Where-Who analysis"],correctAnswer:1,explanation:"The Five Whys technique repeatedly asks 'why?' (typically about five times), starting from the observed problem. Each answer becomes the basis for the next 'why?'."},
+  {id:66,category:"Data Analytics",lecture:"Introduction to Problem Solving",topic:"Five Whys",difficulty:"Medium",question:"A machine stops. Why? A part broke. Why? It was overloaded. Why? Operator set the wrong speed. Why? Training was incomplete. The root cause identified is:",options:["The broken part","The overload","The wrong speed setting","Incomplete operator training"],correctAnswer:3,explanation:"Through repeated 'why?' questions, the analysis moves past symptoms (broken part, overload, wrong speed) to the underlying root cause: incomplete operator training."},
+  {id:67,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Surveys",difficulty:"Easy",question:"Which data collection method involves directly asking people questions to gather information?",options:["Sensors","Surveys","Web scraping","APIs"],correctAnswer:1,explanation:"Surveys involve directly asking individuals questions to gather opinions, behaviors, or characteristics — a common method for primary data collection."},
+  {id:68,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Sensors / IoT",difficulty:"Easy",question:"Which data collection method uses connected devices to automatically capture real-time data from the physical world?",options:["Surveys","Sensors / IoT devices","Web Scraping","Manual entry"],correctAnswer:1,explanation:"Sensors and IoT devices automatically capture data from the physical environment (temperature, motion, machine status) and transmit it in real time."},
+  {id:69,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Web Scraping",difficulty:"Easy",question:"Which technique extracts data from websites by automatically reading and parsing their HTML content?",options:["APIs","Web Scraping","Surveys","Cloud Storage"],correctAnswer:1,explanation:"Web Scraping automatically extracts data from websites by parsing their HTML. It's commonly used for product prices, news, and other public web content."},
+  {id:70,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"APIs",difficulty:"Medium",question:"Which method allows two software systems to exchange data in a structured, predefined format over a network?",options:["Surveys","Web Scraping","APIs (Application Programming Interfaces)","Sensors"],correctAnswer:2,explanation:"APIs (Application Programming Interfaces) allow two software systems to communicate and exchange data in a structured, predefined format."},
+  {id:71,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Databases",difficulty:"Easy",question:"Which data storage option is best suited for structured data that needs to be queried efficiently using a query language?",options:["Plain text files","Databases","Image files","Email attachments"],correctAnswer:1,explanation:"Databases store structured data in tables and allow efficient retrieval using query languages such as SQL. They support relationships, indexing, and concurrent access."},
+  {id:72,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Cloud Storage",difficulty:"Easy",question:"Which data storage option provides remote, scalable storage accessed over the internet, typically managed by a third-party provider?",options:["Local hard drives","Cloud Storage","USB drives","Printed reports"],correctAnswer:1,explanation:"Cloud Storage stores data on remote servers managed by third-party providers, accessed over the internet. It offers scalability and reduced need for local infrastructure."},
+  {id:73,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Sensors / IoT",difficulty:"Medium",question:"A factory manager needs to monitor machine temperature in real time and trigger alerts when it exceeds a threshold. Which data collection method is most appropriate?",options:["Surveys","Sensors / IoT devices","Web Scraping","Manual data entry"],correctAnswer:1,explanation:"Sensors and IoT devices automatically capture machine data (such as temperature) in real time and can trigger alerts when thresholds are exceeded."},
+  {id:74,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Web Scraping",difficulty:"Medium",question:"An e-commerce company wants to track competitors' prices daily across multiple websites. Which data collection method is most appropriate?",options:["Surveys","Web Scraping","Sensors","Manual observation"],correctAnswer:1,explanation:"Web Scraping can automatically extract prices from competitor websites on a regular schedule, making it ideal for tracking competitor pricing."},
+  {id:75,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"APIs",difficulty:"Medium",question:"A developer wants to retrieve real-time weather data from a third-party service in a structured format. Which method should they use?",options:["Web Scraping","Surveys","APIs","Cloud Storage"],correctAnswer:2,explanation:"APIs provide structured, reliable access to third-party data such as weather information, designed for programmatic data exchange."},
+  {id:76,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Data Privacy",difficulty:"Easy",question:"What does 'Data Privacy' primarily refer to in data collection?",options:["Ensuring data is collected quickly","Protecting personal information from unauthorized access or disclosure","Storing data on the cloud","Making data publicly available"],correctAnswer:1,explanation:"Data Privacy refers to protecting personal information from unauthorized access, use, or disclosure, ensuring sensitive data is handled responsibly."},
+  {id:77,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Anonymization",difficulty:"Easy",question:"Which technique removes or modifies personal identifiers in a dataset so that individuals cannot be identified?",options:["Anonymization","Web Scraping","Standardization","Auditability"],correctAnswer:0,explanation:"Anonymization removes or modifies personally identifiable information (names, IDs, contact details) so individuals cannot be re-identified, protecting privacy."},
+  {id:78,category:"Data Analytics",lecture:"Data Collection and Manipulation Techniques",topic:"Transparency",difficulty:"Easy",question:"What does 'Transparency' mean in the context of ethical data collection?",options:["Hiding data collection from users","Clearly disclosing to individuals how their data will be collected, used, and shared","Making all data publicly available","Deleting collected data"],correctAnswer:1,explanation:"Transparency means clearly informing individuals about what data is collected, why, how it will be used, and who it will be shared with. It supports informed consent."},
+  {id:79,category:"Data Analytics",lecture:"Data Governance",topic:"Data Governance",difficulty:"Easy",question:"What is 'Data Governance'?",options:["The process of building predictive models","A framework of policies, processes, and roles that ensures data is managed properly as an organizational asset","A type of database software","A statistical analysis method"],correctAnswer:1,explanation:"Data Governance is a framework of policies, processes, standards, and roles that ensures data is managed properly, consistently, and securely, treating data as a strategic asset."},
+  {id:80,category:"Data Analytics",lecture:"Data Governance",topic:"Integrity",difficulty:"Easy",question:"What does 'Data Integrity' refer to?",options:["The speed of data collection","The accuracy, consistency, and reliability of data throughout its lifecycle","The volume of data stored","The color coding of data"],correctAnswer:1,explanation:"Data Integrity refers to the accuracy, consistency, and reliability of data throughout its lifecycle, ensuring data is not altered in unauthorized ways."},
+  {id:81,category:"Data Analytics",lecture:"Data Governance",topic:"Auditability",difficulty:"Medium",question:"Which governance principle ensures that data access and changes can be tracked over time for review purposes?",options:["Anonymization","Auditability","Standardization","Cloud storage"],correctAnswer:1,explanation:"Auditability is the ability to track and review who accessed or changed data, when, and why. It is essential for compliance and security investigations."},
+  {id:82,category:"Data Analytics",lecture:"Data Governance",topic:"Accountability",difficulty:"Easy",question:"Which governance principle establishes clear ownership so that someone is responsible for the quality and proper use of specific data?",options:["Accountability","Anonymization","Web scraping","Predictive analytics"],correctAnswer:0,explanation:"Accountability assigns clear ownership of data assets to specific roles or individuals, ensuring someone is responsible for the data's quality and proper use."},
+  {id:83,category:"Data Analytics",lecture:"Data Governance",topic:"Stewardship",difficulty:"Medium",question:"What is the role of a Data Steward in a data governance framework?",options:["To build machine learning algorithms","To manage and oversee a specific data domain on behalf of the organization, ensuring quality and policy compliance","To design the company's website","To collect data via surveys only"],correctAnswer:1,explanation:"A Data Steward manages a specific data domain on behalf of the organization, ensuring data quality, consistent definitions, and compliance with governance policies."},
+  {id:84,category:"Data Analytics",lecture:"Data Governance",topic:"Standardization",difficulty:"Medium",question:"Why is 'Standardization' important in data governance?",options:["It increases data volume","It ensures data is stored in the cloud","It ensures consistent formats, definitions, and units across the organization, improving comparability and reducing errors","It deletes duplicate records automatically"],correctAnswer:2,explanation:"Standardization ensures data follows consistent formats, definitions, and units across the organization (e.g., same date format, same currency), improving comparability and reducing errors."},
+  {id:85,category:"Data Analytics",lecture:"Data Governance",topic:"Change Management",difficulty:"Medium",question:"In data governance, what does 'Change Management' address?",options:["Adding more storage capacity","How changes to data structures, definitions, and policies are proposed, reviewed, approved, and implemented in a controlled manner","Changing software vendors","Deleting old data automatically"],correctAnswer:1,explanation:"Change Management ensures that changes to data structures, definitions, policies, or processes are proposed, reviewed, approved, and implemented in a controlled manner."},
+  
+  {id:86,category:"Statistics",lecture:"Introduction to Statistics",topic:"Statistics Definition",difficulty:"Easy",question:"Which of the following best defines Statistics?",options:["The science of collecting, organizing, analyzing, and interpreting data","The science of guessing","The study of mathematics only","The process of building databases"],correctAnswer:0,explanation:"Statistics is the science that deals with collecting, organizing, analyzing, presenting, and interpreting data to make informed decisions."},
+  {id:87,category:"Statistics",lecture:"Descriptive Statistics",topic:"Descriptive vs Inferential",difficulty:"Medium",question:"Which branch of statistics involves methods for organizing, summarizing, and presenting data?",options:["Inferential Statistics","Descriptive Statistics","Predictive Statistics","Probability Theory"],correctAnswer:1,explanation:"Descriptive Statistics involves methods for organizing, summarizing, and presenting data (tables, charts, means, medians) without making inferences beyond the data."},
+  {id:88,category:"Statistics",lecture:"Descriptive Statistics",topic:"Descriptive vs Inferential",difficulty:"Medium",question:"Which branch of statistics uses sample data to make generalizations (inferences) about a larger population?",options:["Descriptive Statistics","Inferential Statistics","Visual Statistics","Computational Statistics"],correctAnswer:1,explanation:"Inferential Statistics uses data from a sample to make generalizations about a larger population, often using probability theory to quantify uncertainty."},
+  {id:89,category:"Statistics",lecture:"Introduction to Statistics",topic:"Quantitative Variables",difficulty:"Easy",question:"Which type of variable has numerical values that represent measurable quantities?",options:["Qualitative variable","Quantitative variable","Nominal variable","Ordinal variable"],correctAnswer:1,explanation:"Quantitative (numerical) variables take numerical values representing measurable quantities (height, weight, income). They can be discrete or continuous."},
+  {id:90,category:"Statistics",lecture:"Introduction to Statistics",topic:"Qualitative Variables",difficulty:"Easy",question:"Which type of variable has values that represent categories or labels rather than numbers?",options:["Quantitative variable","Qualitative variable","Continuous variable","Discrete variable"],correctAnswer:1,explanation:"Qualitative (categorical) variables take values that represent categories or labels (gender, color, country). They are not numerical in nature."},
+  {id:91,category:"Statistics",lecture:"Introduction to Statistics",topic:"Continuous Variables",difficulty:"Easy",question:"Which type of quantitative variable can take any value within a given range, including fractional values?",options:["Discrete variable","Continuous variable","Nominal variable","Ordinal variable"],correctAnswer:1,explanation:"A continuous variable can take any value within a range, including decimals (e.g., height = 1.75 m, weight = 68.5 kg). Between any two values, infinitely many others exist."},
+  {id:92,category:"Statistics",lecture:"Introduction to Statistics",topic:"Discrete Variables",difficulty:"Easy",question:"Which type of quantitative variable can only take specific, countable values (usually whole numbers)?",options:["Continuous variable","Discrete variable","Ordinal variable","Nominal variable"],correctAnswer:1,explanation:"A discrete variable can only take specific, countable values, typically whole numbers (e.g., number of children = 3, number of cars = 2)."},
+  {id:93,category:"Statistics",lecture:"Introduction to Statistics",topic:"Ordinal Variables",difficulty:"Easy",question:"Which type of qualitative variable has categories with a meaningful order or ranking?",options:["Nominal variable","Ordinal variable","Continuous variable","Discrete variable"],correctAnswer:1,explanation:"An ordinal variable has categories with a meaningful order (e.g., education: High School < Bachelor's < Master's), though differences between ranks are not necessarily equal."},
+  {id:94,category:"Statistics",lecture:"Introduction to Statistics",topic:"Nominal Variables",difficulty:"Easy",question:"Which type of qualitative variable has categories with no inherent order or ranking?",options:["Ordinal variable","Nominal variable","Continuous variable","Discrete variable"],correctAnswer:1,explanation:"A nominal variable has categories with no inherent order (e.g., eye color: brown, blue, green). The categories are labels only and cannot be ranked."},
+  {id:95,category:"Statistics",lecture:"Introduction to Statistics",topic:"Variable Types",difficulty:"Easy",question:"A researcher records the temperature of a chemical reaction every minute. Temperature is which type of variable?",options:["Discrete","Continuous","Nominal","Ordinal"],correctAnswer:1,explanation:"Temperature is a continuous quantitative variable because it can take any value within a range, including fractional values (e.g., 23.6°C)."},
+  {id:96,category:"Statistics",lecture:"Introduction to Statistics",topic:"Variable Types",difficulty:"Easy",question:"A school counts the number of students in each classroom. The variable 'number of students' is:",options:["Continuous","Discrete","Nominal","Ordinal"],correctAnswer:1,explanation:"The number of students is a discrete quantitative variable because it can only take whole number values (you cannot have 23.5 students)."},
+  {id:97,category:"Statistics",lecture:"Introduction to Statistics",topic:"Variable Types",difficulty:"Medium",question:"A survey asks respondents to rate a service as Poor, Fair, Good, or Excellent. The variable 'service rating' is:",options:["Nominal","Ordinal","Continuous","Discrete"],correctAnswer:1,explanation:"Service rating is ordinal because the categories (Poor, Fair, Good, Excellent) have a meaningful order, though differences between them are not numerically measurable."},
+  {id:98,category:"Statistics",lecture:"Introduction to Statistics",topic:"Variable Types",difficulty:"Easy",question:"A dataset classifies individuals by blood type (A, B, AB, O). The variable 'blood type' is:",options:["Nominal","Ordinal","Continuous","Discrete"],correctAnswer:0,explanation:"Blood type is a nominal variable because the categories (A, B, AB, O) have no inherent order or ranking."},
+  {id:99,category:"Statistics",lecture:"Descriptive Statistics",topic:"Frequency",difficulty:"Easy",question:"What does 'frequency' refer to in statistics?",options:["The average of a dataset","The number of times a value or category occurs in a dataset","The range of the data","The standard deviation"],correctAnswer:1,explanation:"Frequency is the number of times a particular value or category appears in a dataset — a basic counting measure used to summarize data."},
+  {id:100,category:"Statistics",lecture:"Descriptive Statistics",topic:"Frequency Tables",difficulty:"Easy",question:"What is the purpose of a frequency table?",options:["To compute the mean","To organize and summarize data by showing the frequency of each value or category","To predict future values","To display the median only"],correctAnswer:1,explanation:"A frequency table organizes and summarizes data by listing each distinct value or category alongside the number of times it occurs."},
+  {id:101,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Mean",difficulty:"Easy",question:"Which measure of central tendency is calculated as the sum of all values divided by the number of values?",options:["Median","Mode","Mean","Range"],correctAnswer:2,explanation:"The mean (average) is calculated by summing all values and dividing by the number of values. It is the most commonly used measure of central tendency."},
+  {id:102,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Median",difficulty:"Easy",question:"Which measure of central tendency is the middle value when the data is arranged in order?",options:["Mean","Median","Mode","Range"],correctAnswer:1,explanation:"The median is the middle value when data is sorted. If there is an even number of values, it is the average of the two middle values."},
+  {id:103,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Mode",difficulty:"Easy",question:"Which measure of central tendency is the value that appears most frequently in a dataset?",options:["Mean","Median","Mode","Variance"],correctAnswer:2,explanation:"The mode is the value that appears most often. A dataset can have one mode, more than one mode, or no mode if all values occur equally."},
+  {id:104,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Mean Calculation",difficulty:"Easy",question:"What is the mean of the following dataset: 4, 8, 12, 16, 20?",options:["10","12","14","16"],correctAnswer:1,explanation:"Sum = 4+8+12+16+20 = 60. Count = 5. Mean = 60 / 5 = 12."},
+  {id:105,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Median Calculation",difficulty:"Easy",question:"What is the median of the following dataset: 3, 7, 9, 11, 15?",options:["7","9","11","10"],correctAnswer:1,explanation:"The data is already in order. With 5 values, the median is the 3rd (middle) value, which is 9."},
+  {id:106,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Median Calculation",difficulty:"Medium",question:"What is the median of the following dataset: 2, 4, 6, 8?",options:["4","5","6","7"],correctAnswer:1,explanation:"With an even number of values (4), the median is the average of the two middle values: (4 + 6) / 2 = 5."},
+  {id:107,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Mode Calculation",difficulty:"Easy",question:"What is the mode of the following dataset: 2, 3, 3, 4, 5, 7?",options:["2","3","4","5"],correctAnswer:1,explanation:"The value 3 appears twice; all others appear once. The most frequent value is 3, so the mode is 3."},
+  {id:108,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Best Measure",difficulty:"Medium",question:"A dataset is heavily skewed by a few extremely high values (outliers). Which measure of central tendency is most appropriate to describe the typical value?",options:["Mean","Median","Range","Variance"],correctAnswer:1,explanation:"The median is most appropriate for skewed data because it is not affected by extreme values. The mean would be pulled upward by outliers."},
+  {id:109,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Best Measure",difficulty:"Medium",question:"Which measure of central tendency is most appropriate for nominal (categorical) data?",options:["Mean","Median","Mode","Standard deviation"],correctAnswer:2,explanation:"For nominal data, only the mode is appropriate because categories cannot be ordered or averaged. Mean and median require numerical values."},
+  {id:110,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Sensitivity to Outliers",difficulty:"Medium",question:"Which measure of central tendency is most sensitive to extreme values (outliers)?",options:["Mean","Median","Mode","All are equally sensitive"],correctAnswer:0,explanation:"The mean is highly sensitive to outliers because every value contributes to its calculation. The median and mode are resistant to outliers."},
+  {id:111,category:"Statistics",lecture:"Measures of Dispersion",topic:"Dispersion",difficulty:"Easy",question:"What does 'dispersion' (or variability) measure in a dataset?",options:["The middle value","The most frequent value","How spread out the values are around the center","The sum of all values"],correctAnswer:2,explanation:"Dispersion measures how spread out the values are around the center. Common measures include range, variance, and standard deviation."},
+  {id:112,category:"Statistics",lecture:"Measures of Dispersion",topic:"Range",difficulty:"Easy",question:"How is the 'range' of a dataset calculated?",options:["Maximum value minus minimum value","Mean minus median","Maximum value plus minimum value","Sum divided by count"],correctAnswer:0,explanation:"The range is the simplest measure of dispersion: the maximum value minus the minimum value in the dataset."},
+  {id:113,category:"Statistics",lecture:"Measures of Dispersion",topic:"Range Calculation",difficulty:"Easy",question:"What is the range of the following dataset: 6, 9, 15, 21, 4?",options:["17","21","15","12"],correctAnswer:0,explanation:"Maximum = 21, Minimum = 4. Range = 21 - 4 = 17."},
+  {id:114,category:"Statistics",lecture:"Measures of Dispersion",topic:"Variance",difficulty:"Medium",question:"How is the 'variance' of a dataset defined?",options:["The average of the squared deviations of each value from the mean","The sum of all values","The maximum value minus the minimum value","The square root of the standard deviation"],correctAnswer:0,explanation:"Variance is the average of the squared deviations of each value from the mean. It measures how far values are spread around the mean, in squared units."},
+  {id:115,category:"Statistics",lecture:"Measures of Dispersion",topic:"Standard Deviation",difficulty:"Medium",question:"How is the 'standard deviation' related to the variance?",options:["Standard deviation is the square of the variance","Standard deviation is the square root of the variance","Standard deviation is twice the variance","They are unrelated"],correctAnswer:1,explanation:"The standard deviation is the square root of the variance. It is expressed in the same units as the original data, making it easier to interpret than variance."},
+  {id:116,category:"Statistics",lecture:"Measures of Dispersion",topic:"SD Calculation",difficulty:"Easy",question:"If the variance of a dataset is 36, what is its standard deviation?",options:["6","12","18","36"],correctAnswer:0,explanation:"Standard deviation = √variance = √36 = 6."},
+  {id:117,category:"Statistics",lecture:"Measures of Dispersion",topic:"Variance Calculation",difficulty:"Easy",question:"If the standard deviation of a dataset is 7, what is its variance?",options:["14","21","49","7"],correctAnswer:2,explanation:"Variance = (standard deviation)² = 7² = 49."},
+  {id:118,category:"Statistics",lecture:"Measures of Dispersion",topic:"Percentile",difficulty:"Medium",question:"What does a 'percentile' indicate in a dataset?",options:["The average value","The value below which a given percentage of the data falls","The most frequent value","The range divided by 2"],correctAnswer:1,explanation:"A percentile indicates the value below which a given percentage of the data falls. For example, the 75th percentile is the value below which 75% of the data lies."},
+  {id:119,category:"Statistics",lecture:"Measures of Dispersion",topic:"Interquartile Range",difficulty:"Medium",question:"How is the Interquartile Range (IQR) calculated?",options:["Q3 - Q1","Q3 + Q1","Maximum - Minimum","Median × 2"],correctAnswer:0,explanation:"The IQR is the difference between the third quartile (Q3, the 75th percentile) and the first quartile (Q1, the 25th percentile). It measures the spread of the middle 50% of the data."},
+  {id:120,category:"Statistics",lecture:"Measures of Dispersion",topic:"IQR Calculation",difficulty:"Easy",question:"If Q1 = 10 and Q3 = 30, what is the IQR?",options:["10","20","30","40"],correctAnswer:1,explanation:"IQR = Q3 - Q1 = 30 - 10 = 20."},
+  {id:121,category:"Statistics",lecture:"Measures of Central Tendency",topic:"Quartiles",difficulty:"Medium",question:"Which of the following is true about the relationship between the median and quartiles?",options:["The median equals Q1","The median equals Q3","The median equals Q2 (the 50th percentile)","The median is unrelated to quartiles"],correctAnswer:2,explanation:"The median is the 50th percentile, which is also Q2 (the second quartile). It divides the dataset into the lower 50% and the upper 50%."},
+  {id:122,category:"Statistics",lecture:"Population vs Sampling",topic:"Population",difficulty:"Easy",question:"In statistics, what does 'population' refer to?",options:["A small subset of individuals","The entire group of individuals or items of interest in a study","Only the people in a country","A single observation"],correctAnswer:1,explanation:"A population is the entire group of individuals or items that are the subject of a study, including all members that meet specified criteria."},
+  {id:123,category:"Statistics",lecture:"Population vs Sampling",topic:"Sample",difficulty:"Easy",question:"What is a 'sample' in statistics?",options:["The entire group being studied","A subset of the population selected for analysis","The mean of the data","A type of variable"],correctAnswer:1,explanation:"A sample is a subset of the population selected and analyzed. Results from the sample are used to make inferences about the larger population."},
+  {id:124,category:"Statistics",lecture:"Population vs Sampling",topic:"Sampling",difficulty:"Medium",question:"Why do statisticians often use samples instead of studying entire populations?",options:["Because samples are always more accurate","Because collecting data from the entire population is often too costly, time-consuming, or impractical","Because populations do not contain useful information","Because samples eliminate the need for analysis"],correctAnswer:1,explanation:"Studying an entire population is often too expensive, time-consuming, or impossible. Samples provide a practical way to estimate population characteristics."},
+  {id:125,category:"Statistics",lecture:"Population vs Sampling",topic:"Random Sampling",difficulty:"Easy",question:"Which sampling method ensures that every member of the population has an equal chance of being selected?",options:["Convenience sampling","Random sampling","Systematic sampling","Stratified sampling"],correctAnswer:1,explanation:"In random (simple random) sampling, every member of the population has an equal and independent chance of being selected, helping minimize bias."},
+  {id:126,category:"Statistics",lecture:"Population vs Sampling",topic:"Stratified Sampling",difficulty:"Medium",question:"Which sampling method divides the population into subgroups (strata) and then randomly samples from each subgroup?",options:["Random sampling","Stratified sampling","Convenience sampling","Systematic sampling"],correctAnswer:1,explanation:"Stratified sampling divides the population into homogeneous subgroups (strata) and randomly samples from each, ensuring all subgroups are represented proportionally."},
+  {id:127,category:"Statistics",lecture:"Population vs Sampling",topic:"Systematic Sampling",difficulty:"Medium",question:"Which sampling method selects every kth member of the population after a random starting point?",options:["Random sampling","Stratified sampling","Systematic sampling","Convenience sampling"],correctAnswer:2,explanation:"Systematic sampling selects every kth member of an ordered population after a random starting point (e.g., every 10th customer)."},
+  {id:128,category:"Statistics",lecture:"Population vs Sampling",topic:"Convenience Sampling",difficulty:"Easy",question:"Which sampling method selects whoever is easiest to reach, often leading to biased results?",options:["Random sampling","Stratified sampling","Convenience sampling","Systematic sampling"],correctAnswer:2,explanation:"Convenience sampling selects individuals who are easiest to reach (friends, mall visitors). It is simple but introduces significant bias and is not representative."},
+  {id:129,category:"Statistics",lecture:"Population vs Sampling",topic:"Systematic Sampling",difficulty:"Medium",question:"A quality control inspector selects every 20th item from a production line for inspection. Which sampling method is being used?",options:["Random sampling","Stratified sampling","Systematic sampling","Convenience sampling"],correctAnswer:2,explanation:"Selecting every kth item (every 20th here) from an ordered sequence is systematic sampling, following a fixed interval after a starting point."},
+  {id:130,category:"Statistics",lecture:"Population vs Sampling",topic:"Convenience Sampling",difficulty:"Easy",question:"A researcher surveys shoppers at a single mall because it is nearby. Which sampling method is being used?",options:["Random sampling","Stratified sampling","Convenience sampling","Systematic sampling"],correctAnswer:2,explanation:"Choosing nearby mall shoppers because they are easy to reach is convenience sampling — prone to bias because the sample may not represent the broader population."},
+  {id:131,category:"Statistics",lecture:"Population vs Sampling",topic:"Stratified Sampling",difficulty:"Medium",question:"A university wants feedback from students. It randomly selects 30 students from each department. Which sampling method is being used?",options:["Random sampling","Stratified sampling","Convenience sampling","Systematic sampling"],correctAnswer:1,explanation:"By dividing students into departments (strata) and randomly sampling from each, the university uses stratified sampling, ensuring each department is represented."},
+  {id:132,category:"Statistics",lecture:"Population vs Sampling",topic:"Parameter vs Statistic",difficulty:"Hard",question:"Which of the following statements is correct regarding parameters and statistics?",options:["A parameter describes a sample; a statistic describes a population","A parameter describes a population; a statistic describes a sample","Parameters and statistics are the same","A statistic is always larger than a parameter"],correctAnswer:1,explanation:"A parameter describes an entire population (e.g., population mean μ). A statistic is computed from a sample (e.g., sample mean x̄) and is used to estimate the parameter."},
+  {id:133,category:"Statistics",lecture:"Measures of Dispersion",topic:"SD Interpretation",difficulty:"Medium",question:"How is the standard deviation interpreted?",options:["As the average value of the data","As a measure of how far, on average, the values are from the mean","As the most frequent value","As the total sum of the data"],correctAnswer:1,explanation:"The standard deviation measures, on average, how far the values are from the mean. A small SD means values are close to the mean; a large SD means they are spread out."},
+  {id:134,category:"Statistics",lecture:"Measures of Dispersion",topic:"Outlier Detection",difficulty:"Hard",question:"Using the IQR method, a value is typically considered an outlier if it falls:",options:["Above the median","Below Q1 or above Q3","Below Q1 - 1.5 × IQR or above Q3 + 1.5 × IQR","Above the mean"],correctAnswer:2,explanation:"Using the IQR method, a value is an outlier if it is below Q1 - 1.5 × IQR or above Q3 + 1.5 × IQR. This rule is commonly used in box plots."},
+  {id:135,category:"Statistics",lecture:"Descriptive Statistics",topic:"Distribution Shape",difficulty:"Hard",question:"In a perfectly symmetric distribution, which of the following is typically true?",options:["Mean > Median > Mode","Mean < Median < Mode","Mean = Median = Mode","The mean is always zero"],correctAnswer:2,explanation:"In a perfectly symmetric (normal-like) distribution, the mean, median, and mode all coincide at the same point: Mean = Median = Mode."},
+  {id:136,category:"Statistics",lecture:"Descriptive Statistics",topic:"Skewness",difficulty:"Hard",question:"In a right-skewed distribution, which is typically true?",options:["Mean > Median > Mode","Mean < Median < Mode","Mean = Median = Mode","The mean is always zero"],correctAnswer:0,explanation:"In a right-skewed (positively skewed) distribution, the long tail extends to the right, pulling the mean upward. Typically Mean > Median > Mode."},
+  {id:137,category:"Statistics",lecture:"Population vs Sampling",topic:"Sample Size",difficulty:"Medium",question:"Generally, how does increasing the sample size affect the accuracy of estimates about a population?",options:["It has no effect","It decreases accuracy","It increases accuracy (reduces sampling error)","It changes the population"],correctAnswer:2,explanation:"Larger samples generally provide more accurate estimates of population characteristics because sampling error decreases as sample size increases."}
+];
+
+const examState = {
+  mode:'practice', questions:[], userAnswers:{}, markedForReview:new Set(),
+  currentIndex:0, startTime:null, endTime:null, timerSeconds:0, timerInterval:null,
+  selectedCategories:new Set(), count:40, isCustom:false
+};
+
+function init(){
+  const categories=[...new Set(questionBank.map(q=>q.category))];
+  const grid=document.getElementById('categoryGrid');
+  grid.innerHTML='';
+  const icons={'Excel':'📗','Data Analytics':'📊','Statistics':'📈'};
+  categories.forEach(cat=>{
+    examState.selectedCategories.add(cat);
+    const count=questionBank.filter(q=>q.category===cat).length;
+    const card=document.createElement('div');
+    card.className='category-card selected';
+    card.dataset.category=cat;
+    card.innerHTML=`<div class="category-icon">${icons[cat]||'📚'}</div><div class="category-name">${cat}</div><div class="category-count">${count} questions</div>`;
+    card.onclick=()=>{
+      card.classList.toggle('selected');
+      if(card.classList.contains('selected')) examState.selectedCategories.add(cat);
+      else examState.selectedCategories.delete(cat);
+    };
+    grid.appendChild(card);
+  });
+  
+  const mixedCard=document.createElement('div');
+  mixedCard.className='category-card selected';
+  mixedCard.innerHTML=`<div class="category-icon">🔥</div><div class="category-name">Mixed (All)</div><div class="category-count">${questionBank.length} questions</div>`;
+  mixedCard.onclick=()=>{
+    const allSelected=categories.every(c=>examState.selectedCategories.has(c));
+    document.querySelectorAll('.category-card').forEach(c=>{
+      if(allSelected) c.classList.remove('selected'); else c.classList.add('selected');
+    });
+    if(allSelected) examState.selectedCategories.clear();
+    else categories.forEach(c=>examState.selectedCategories.add(c));
+  };
+  grid.appendChild(mixedCard);
+
+  document.querySelectorAll('#modeGroup .option-btn').forEach(btn=>{
+    btn.onclick=()=>{document.querySelectorAll('#modeGroup .option-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');examState.mode=btn.dataset.mode;};
+  });
+  document.querySelectorAll('#countGroup .option-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('#countGroup .option-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      if(btn.dataset.count==='custom'){examState.isCustom=true;document.getElementById('customCountWrap').style.display='block';}
+      else{examState.isCustom=false;examState.count=parseInt(btn.dataset.count);document.getElementById('customCountWrap').style.display='none';}
+    };
+  });
+  document.querySelectorAll('#timerGroup .option-btn').forEach(btn=>{
+    btn.onclick=()=>{document.querySelectorAll('#timerGroup .option-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');examState.timerSeconds=parseInt(btn.dataset.timer)*60;};
+  });
+
+  document.getElementById('bankInfo').textContent=`Total question bank: ${questionBank.length} questions across ${categories.length} categories`;
+
+  if(localStorage.getItem('theme')==='dark'){
+    document.documentElement.setAttribute('data-theme','dark');
+    document.getElementById('themeBtn').textContent='☀️';
+  }
+}
+
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  if(cur==='dark'){document.documentElement.removeAttribute('data-theme');localStorage.setItem('theme','light');document.getElementById('themeBtn').textContent='🌙';}
+  else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');document.getElementById('themeBtn').textContent='☀️';}
+}
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function shuffleQuestionOptions(q){
+  const withIdx=q.options.map((opt,idx)=>({opt,idx}));
+  const sh=shuffle(withIdx);
+  const newCorrect=sh.findIndex(o=>o.idx===q.correctAnswer);
+  return {...q,options:sh.map(o=>o.opt),correctAnswer:newCorrect};
+}
+
+function startExam(){
+  let pool=questionBank.filter(q=>examState.selectedCategories.has(q.category));
+  if(pool.length===0){alert('Please select at least one category.');return;}
+  let count=examState.isCustom?(parseInt(document.getElementById('customCount').value)||25):examState.count;
+  count=Math.min(count,pool.length);
+  examState.questions=shuffle(pool).slice(0,count).map(shuffleQuestionOptions);
+  examState.userAnswers={};
+  examState.markedForReview=new Set();
+  examState.currentIndex=0;
+  examState.startTime=Date.now();
+  document.getElementById('home-view').hidden=true;
+  document.getElementById('exam-view').hidden=false;
+  document.getElementById('qTotal').textContent=count;
+  document.getElementById('examModeLabel').textContent=examState.mode==='practice'?'Practice Mode':'Exam Mode';
+  if(examState.timerSeconds>0){document.getElementById('timerDisplay').hidden=false;startTimer();}
+  else{document.getElementById('timerDisplay').hidden=true;}
+  renderQuestion();
+}
+
+function startTimer(){
+  let remaining=examState.timerSeconds;
+  updateTimerDisplay(remaining);
+  examState.timerInterval=setInterval(()=>{
+    remaining--;
+    updateTimerDisplay(remaining);
+    if(remaining<=0){clearInterval(examState.timerInterval);submitExam();}
+  },1000);
+}
+
+function updateTimerDisplay(s){
+  const m=Math.floor(s/60).toString().padStart(2,'0');
+  const sec=(s%60).toString().padStart(2,'0');
+  const el=document.getElementById('timerDisplay');
+  el.textContent=`${m}:${sec}`;
+  el.classList.remove('warning','danger');
+  if(s<=60) el.classList.add('danger');
+  else if(s<=300) el.classList.add('warning');
+}
+
+function renderQuestion(){
+  const q=examState.questions[examState.currentIndex];
+  if(!q) return;
+  document.getElementById('qCurrent').textContent=examState.currentIndex+1;
+  document.getElementById('progressFill').style.width=`${((examState.currentIndex+1)/examState.questions.length)*100}%`;
+  document.getElementById('qCategory').textContent=q.category;
+  document.getElementById('qLecture').textContent=q.lecture;
+  document.getElementById('qTopic').textContent=q.topic;
+  const dEl=document.getElementById('qDifficulty');
+  dEl.textContent=q.difficulty;
+  dEl.className=`tag tag-difficulty-${q.difficulty.toLowerCase()}`;
+  document.getElementById('questionText').textContent=q.question;
+  const list=document.getElementById('optionsList');
+  list.innerHTML='';
+  const userAns=examState.userAnswers[q.id];
+  const showFeedback=examState.mode==='practice'&&userAns!==undefined;
+  q.options.forEach((opt,idx)=>{
+    const div=document.createElement('div');
+    div.className='option';
+    if(userAns===idx) div.classList.add('selected');
+    if(showFeedback){
+      if(idx===q.correctAnswer) div.classList.add('correct');
+      else if(idx===userAns) div.classList.add('incorrect');
+    }
+    div.innerHTML=`<div class="option-marker">${String.fromCharCode(65+idx)}</div><div class="option-text">${opt}</div>`;
+    div.onclick=()=>selectOption(idx);
+    list.appendChild(div);
+  });
+  const fb=document.getElementById('feedbackContainer');
+  fb.innerHTML='';
+  if(showFeedback){
+    const correct=userAns===q.correctAnswer;
+    const f=document.createElement('div');
+    f.className=`feedback ${correct?'correct':'incorrect'}`;
+    f.innerHTML=`<strong>${correct?'✓ Correct':'✗ Incorrect'}</strong>${!correct?`<div>Correct answer: <strong>${q.options[q.correctAnswer]}</strong></div>`:''}<div style="margin-top:.5rem;">${q.explanation}</div>`;
+    fb.appendChild(f);
+  }
+  const mb=document.getElementById('markBtn');
+  if(examState.markedForReview.has(q.id)){mb.textContent='★ Marked';mb.style.background='rgba(217,119,6,0.15)';mb.style.color='var(--warning)';}
+  else{mb.textContent='Mark for Review';mb.style.background='';mb.style.color='';}
+  document.getElementById('nextBtn').textContent=examState.currentIndex===examState.questions.length-1?'Finish →':'Next →';
+}
+
+function selectOption(idx){
+  const q=examState.questions[examState.currentIndex];
+  if(examState.mode==='practice'&&examState.userAnswers[q.id]!==undefined) return;
+  examState.userAnswers[q.id]=idx;
+  renderQuestion();
+}
+
+function nextQuestion(){
+  if(examState.currentIndex<examState.questions.length-1){examState.currentIndex++;renderQuestion();}
+  else confirmSubmit();
+}
+function prevQuestion(){if(examState.currentIndex>0){examState.currentIndex--;renderQuestion();}}
+function toggleMark(){
+  const q=examState.questions[examState.currentIndex];
+  if(examState.markedForReview.has(q.id)) examState.markedForReview.delete(q.id);
+  else examState.markedForReview.add(q.id);
+  renderQuestion();
+}
+function togglePalette(){document.getElementById('palette').classList.toggle('open');}
+
+function confirmSubmit(){
+  const answered=Object.keys(examState.userAnswers).length;
+  const total=examState.questions.length;
+  if(answered<total){if(!confirm(`You have answered ${answered} of ${total} questions. Submit anyway?`)) return;}
+  submitExam();
+}
+
+function submitExam(){
+  if(examState.timerInterval) clearInterval(examState.timerInterval);
+  examState.endTime=Date.now();
+  showResults();
+}
+
+function showResults(){
+  document.getElementById('home-view').hidden=true;
+  document.getElementById('exam-view').hidden=true;
+  document.getElementById('results-view').hidden=false;
+  document.getElementById('review-view').hidden=true;
+  const total=examState.questions.length;
+  let correct=0;
+  const byCat={},byTopic={};
+  examState.questions.forEach(q=>{
+    const ua=examState.userAnswers[q.id];
+    const ok=ua===q.correctAnswer;
+    if(ok) correct++;
+    if(!byCat[q.category]) byCat[q.category]={correct:0,total:0};
+    byCat[q.category].total++; if(ok) byCat[q.category].correct++;
+    if(!byTopic[q.topic]) byTopic[q.topic]={correct:0,total:0,category:q.category};
+    byTopic[q.topic].total++; if(ok) byTopic[q.topic].correct++;
+  });
+  const pct=Math.round((correct/total)*100);
+  document.getElementById('scorePct').textContent=`${pct}%`;
+  document.getElementById('scoreCircle').style.background=`conic-gradient(var(--accent) ${pct*3.6}deg, var(--bg-soft) ${pct*3.6}deg)`;
+  let title,sub;
+  if(pct>=90){title='Outstanding! 🏆';sub='You have mastered this material.';}
+  else if(pct>=75){title='Great Work! 🎉';sub='You have a strong understanding of the material.';}
+  else if(pct>=50){title='Good Effort 👍';sub='Keep practicing to improve your score.';}
+  else {title='Keep Studying 📚';sub='Review the material and try again.';}
+  document.getElementById('resultsTitle').textContent=title;
+  document.getElementById('resultsSubtitle').textContent=sub;
+  
+  const timeUsed=Math.round((examState.endTime-examState.startTime)/1000);
+  const m=Math.floor(timeUsed/60).toString().padStart(2,'0');
+  const s=(timeUsed%60).toString().padStart(2,'0');
+  
+  document.getElementById('resultsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${correct}/${total}</div><div class="stat-label">Correct</div></div>
+    <div class="stat-card"><div class="stat-value">${total-correct}</div><div class="stat-label">Wrong</div></div>
+    <div class="stat-card"><div class="stat-value">${pct}%</div><div class="stat-label">Accuracy</div></div>
+    <div class="stat-card"><div class="stat-value">${m}:${s}</div><div class="stat-label">Time Used</div></div>
+  `;
+  
+  let catHtml='';
+  for(const cat in byCat){
+    const c=byCat[cat];
+    const p=Math.round((c.correct/c.total)*100);
+    catHtml+=`<div class="category-row">
+      <div class="category-name-cell">${cat}</div>
+      <div class="category-bar-container"><div class="category-bar" style="width:${p}%"></div></div>
+      <div class="category-stats">${c.correct}/${c.total} (${p}%)</div>
+    </div>`;
+  }
+  document.getElementById('categoryBreakdown').innerHTML=catHtml;
+  
+  let weakTopics=Object.keys(byTopic).filter(t=>(byTopic[t].correct/byTopic[t].total)<0.6).sort((a,b)=>(byTopic[a].correct/byTopic[a].total)-(byTopic[b].correct/byTopic[b].total));
+  let topicHtml='';
+  if(weakTopics.length===0){topicHtml='<p style="color:var(--muted);">No significantly weak topics detected. Great job!</p>';}
+  else {weakTopics.forEach(t=>{topicHtml+=`<span class="topic-chip">${t}</span>`;});}
+  document.getElementById('weakTopics').innerHTML=topicHtml;
+}
+
+function showReview(){
+  document.getElementById('results-view').hidden=true;
+  document.getElementById('review-view').hidden=false;
+  const list=document.getElementById('reviewList');
+  list.innerHTML='';
+  examState.questions.forEach((q,idx)=>{
+    const ua=examState.userAnswers[q.id];
+    const ok=ua===q.correctAnswer;
+    let statusClass=ok?'correct':(ua===undefined?'unanswered':'incorrect');
+    let statusText=ok?'Correct':(ua===undefined?'Unanswered':'Incorrect');
+    let optHtml='';
+    q.options.forEach((opt,i)=>{
+      let cls='';
+      if(i===q.correctAnswer) cls='is-correct';
+      if(i===ua && !ok) cls='user-incorrect';
+      optHtml+=`<div class="review-option ${cls}"><strong>${String.fromCharCode(65+i)}.</strong> ${opt}</div>`;
+    });
+    const item=document.createElement('div');
+    item.className='review-item';
+    item.innerHTML=`
+      <div class="review-header">
+        <div class="review-meta">
+          <span class="tag">${q.category}</span>
+          <span class="tag">${q.topic}</span>
+          <span class="tag">${q.difficulty}</span>
+        </div>
+        <span class="review-status ${statusClass}">${statusText}</span>
+      </div>
+      <div class="review-question">${idx+1}. ${q.question}</div>
+      <div>${optHtml}</div>
+      <div class="review-explanation"><strong>Explanation:</strong> ${q.explanation}</div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function restartExam(){
+  document.getElementById('review-view').hidden=true;
+  document.getElementById('results-view').hidden=true;
+  document.getElementById('home-view').hidden=false;
+}
+
+function goHome(){
+  document.getElementById('review-view').hidden=true;
+  document.getElementById('results-view').hidden=true;
+  document.getElementById('home-view').hidden=false;
+}
+
+init();
+</script>
+</body>
+</html>
